@@ -1,10 +1,11 @@
 /* Who Goes First? offline app shell. Keep CACHE_VERSION in sync with releases. */
 'use strict';
 
-const CACHE_PREFIX = 'who-goes-first-shell-';
-const CACHE_VERSION = 'v7';
-const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
-const APP_SHELL_FILES = [
+const PREFIX = 'who-goes-first-shell-';
+const CACHE_PREFIX = PREFIX;
+const CACHE_VERSION = 'v8';
+const CACHE_NAME = PREFIX + 'v8';
+const APP_SHELL_FILES = ['js/offline.js', 'offline-files.json', 
   './',
   './index.html',
   './style.css',
