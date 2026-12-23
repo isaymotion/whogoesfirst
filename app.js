@@ -12,19 +12,19 @@
   const announcement = document.getElementById("announcement");
   const resetButton = document.getElementById("reset-button");
   const soundToggle = document.getElementById("sound-toggle");
-  const soundIcon = document.getElementById("sound-icon");
   const vibrationToggle = document.getElementById("vibration-toggle");
-  const vibrationIcon = document.getElementById("vibration-icon");
   const themeToggle = document.getElementById("theme-toggle");
-  const themeIcon = document.getElementById("theme-icon");
+  const verdict = document.getElementById("verdict");
+  const seatDots = Array.from(document.getElementById("seat-dots").children);
+  const settings = document.getElementById("settings");
   const themeColorMeta = document.getElementById("theme-color-meta");
 
   const JOIN_WINDOW_MS = 2000;
   const GROWTH_COUNTDOWN_MS = 2000;
   const MAX_PLAYERS = 6;
   const PALETTE = [
-    ["#5b9367", "#c6dfad"], ["#d18b64", "#f2c4a2"], ["#718db8", "#c4d5ee"],
-    ["#a27bb7", "#dfc9eb"], ["#c4a33e", "#f1df8e"], ["#4e9c9a", "#b9e2d8"]
+    ["#4fbf7a", "#d3f5b8"], ["#ff8a5c", "#ffd9bf"], ["#5aa9ff", "#cfe6ff"],
+    ["#c07bf0", "#efd9ff"], ["#f06595", "#ffd3e2"], ["#2fc4b8", "#c4f5ec"]
   ];
   const State = Object.freeze({ IDLE:"idle", JOINING:"joining", COUNTDOWN:"countdown", RESULT:"result" });
 
@@ -55,10 +55,7 @@
     document.documentElement.dataset.theme = next;
     const isDark = next === "dark";
     themeToggle.setAttribute("aria-pressed", String(isDark));
-    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-    themeToggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
-    themeIcon.textContent = isDark ? "☼" : "☾";
-    if (themeColorMeta) themeColorMeta.setAttribute("content", isDark ? "#17251f" : "#f7f5ec");
+    if (themeColorMeta) themeColorMeta.setAttribute("content", isDark ? "#1b1a45" : "#8fd3f0");
     if (persist) { try { localStorage.setItem(THEME_KEY, next); } catch (_) {} }
   }
   applyTheme(readTheme());
@@ -86,6 +83,17 @@
   function setStatus(heading, description) {
     title.textContent = heading;
     detail.textContent = description;
+    syncPhase();
+  }
+  // The page layout follows body[data-phase]: idle, joining, countdown, result, or
+  // "stuck" (plants remain but no timer is running, so offer a way to start over).
+  function syncPhase() {
+    const waiting = state === State.JOINING && plants.size < 2 && !joinDeadline;
+    const leftover = state === State.IDLE && plants.size > 0;
+    const phase = waiting || leftover ? "stuck" : state;
+    document.body.dataset.phase = phase;
+    if (phase === "stuck") verdict.classList.remove("at-top");
+    resetButton.textContent = phase === "stuck" ? "Start over" : "Play again";
   }
   function announce(message) {
     // Clear first so assistive technology can announce repeated messages too.
@@ -95,7 +103,12 @@
   function playerWord(n) { return `${n} ${n === 1 ? "player" : "players"}`; }
   function updateCount() {
     const n = plants.size;
-    countLabel.textContent = `${n} / ${MAX_PLAYERS} players joined`;
+    countLabel.textContent = n ? `${n} of ${MAX_PLAYERS} players` : `2 to ${MAX_PLAYERS} players`;
+    const seated = new Map(Array.from(plants.values(), p => [p.labelIndex, p.color]));
+    seatDots.forEach((dot, i) => {
+      dot.classList.toggle("on", seated.has(i + 1));
+      dot.style.setProperty("--c", seated.get(i + 1) || "transparent");
+    });
     hint.style.opacity = n ? "0" : "1";
   }
   function getAudio() {
@@ -135,16 +148,11 @@
 
   function syncVibrationControl() {
     vibrationToggle.setAttribute("aria-pressed", String(vibrationEnabled));
-    vibrationToggle.setAttribute("aria-label", vibrationEnabled ? "Turn vibration off" : "Turn vibration on");
-    vibrationIcon.textContent = vibrationEnabled ? "〰" : "∿";
   }
 
   if (!vibrationSupported) {
-    vibrationToggle.disabled = true;
-    vibrationToggle.setAttribute("aria-pressed", "false");
-    vibrationToggle.setAttribute("aria-label", "Vibration is not supported in this browser");
-    vibrationToggle.title = "Vibration is not supported in this browser";
-    vibrationIcon.textContent = "∿";
+    // iPhone and iPad browsers have no vibration, so do not offer a dead switch.
+    vibrationToggle.hidden = true;
     vibrationEnabled = false;
   }
 
@@ -217,9 +225,13 @@
 
   function placePlant(player, x, y) {
     const rect = garden.getBoundingClientRect();
-    const pad = Math.min(54, rect.width * .12);
-    player.x = Math.max(pad, Math.min(rect.width - pad, x));
-    player.y = Math.max(72, Math.min(rect.height - 26, y));
+    // Keep the whole plant and its label on screen, clear of the notch and home bar.
+    const bloom = player.el.classList.contains("is-winner") ? 1.35 : 1;
+    const h = player.el.offsetHeight, w = player.el.offsetWidth;
+    const padX = Math.min(rect.width / 2, w * .5 * bloom + 6);
+    const top = h * .82 * bloom + 12, bottom = Math.max(top, rect.height - (h * .18 * bloom + 34));
+    player.x = Math.max(padX, Math.min(rect.width - padX, x));
+    player.y = Math.max(top, Math.min(bottom, y));
     player.el.style.left = `${player.x}px`;
     player.el.style.top = `${player.y}px`;
   }
@@ -232,11 +244,11 @@
   function updateStatusForJoining() {
     const n = plants.size;
     if (!n) {
-      setStatus("Gather your players", "Everyone, place one finger anywhere in the garden.");
+      setStatus("Gather your players", "Each player, hold one finger anywhere on the screen.");
       return;
     }
     const seconds = Math.max(0, Math.ceil((joinDeadline - Date.now()) / 1000));
-    setStatus("Growing our little garden", `${playerWord(n)} joined · ${seconds}s to add another finger`);
+    setStatus("Growing our little garden", `${playerWord(n)} in · ${seconds}s left to join`);
   }
 
   function resetJoinTimer() {
@@ -339,16 +351,17 @@
     plants.forEach(p => {
       if (p === winner) {
         p.el.classList.add("is-winner");
-        p.el.querySelector(".plant-label").textContent = `Player ${p.labelIndex} · Goes first`;
+        placePlant(p, p.x, p.y);
+        const size = garden.getBoundingClientRect();
+        garden.style.setProperty("--wx", `${p.x}px`);
+        garden.style.setProperty("--wy", `${p.y - p.el.offsetHeight * .7}px`);
+        verdict.classList.toggle("at-top", p.y - p.el.offsetHeight * .4 > size.height / 2);
       } else {
         p.el.classList.add("is-loser");
-        p.el.querySelector(".plant-label").textContent = `Player ${p.labelIndex}`;
       }
     });
     setStatus("A sunflower has bloomed!", "The garden has chosen your first player.");
-    banner.textContent = `🌻 Player ${winner.labelIndex} goes first!`;
-    banner.classList.add("visible");
-    resetButton.classList.add("is-result");
+    banner.textContent = `Player ${winner.labelIndex} goes first!`;
     announce(`Player ${winner.labelIndex} goes first! Tap Play again for a new round.`);
     bloomSound();
     vibrate([24,35,55,35,95]);
@@ -386,9 +399,7 @@
     countdown.classList.remove("visible");
     countdown.textContent = "";
     garden.classList.remove("anticipation");
-    banner.classList.remove("visible");
     banner.textContent = "";
-    resetButton.classList.remove("is-result");
     plants.forEach(p => {
       p.el.classList.remove("is-grown", "is-winner", "is-loser");
       const label = p.el.querySelector(".plant-label");
@@ -408,11 +419,10 @@
     countdown.classList.remove("visible");
     countdown.textContent = "";
     garden.classList.remove("anticipation");
-    banner.classList.remove("visible");
     banner.textContent = "";
-    resetButton.classList.remove("is-result");
     state = State.IDLE;
-    setStatus("Gather your players", "Everyone, place one finger anywhere in the garden.");
+    joinDeadline = 0;
+    setStatus("Gather your players", "Each player, hold one finger anywhere on the screen.");
     updateCount();
     announce("New round. Place your fingers to begin.");
   }
@@ -453,12 +463,12 @@
     if (plants.size < 2) {
       clearTimer(joinTimer); clearTimer(tickTimer);
       joinTimer = tickTimer = null;
+      joinDeadline = 0;
       state = plants.size ? State.JOINING : State.IDLE;
       if (plants.size === 1) {
         setStatus("Need one more player", "Keep one finger down and invite another player to join.");
-        joinDeadline = 0;
       } else {
-        setStatus("Gather your players", "Everyone, place one finger anywhere in the garden.");
+        setStatus("Gather your players", "Each player, hold one finger anywhere on the screen.");
       }
     } else {
       state = State.JOINING;
@@ -477,6 +487,9 @@
     return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
   }
   function isTouchInGarden(touch) {
+    // The garden fills the screen, so buttons and the settings sheet sit on top of it.
+    // A touch on one of those is a tap on a control, never a player.
+    if (settings.open || (touch.target && touch.target.closest && touch.target.closest("[data-ui]"))) return false;
     const rect = garden.getBoundingClientRect();
     return touch.clientX >= rect.left && touch.clientX <= rect.right &&
       touch.clientY >= rect.top && touch.clientY <= rect.bottom;
@@ -546,7 +559,7 @@
       if (plants.size === 1) {
         setStatus("Need one more player", "Keep one finger down and invite another player to join.");
       } else {
-        setStatus("Gather your players", "Everyone, place one finger anywhere in the garden.");
+        setStatus("Gather your players", "Each player, hold one finger anywhere on the screen.");
       }
     } else {
       state = State.JOINING;
@@ -606,11 +619,16 @@
     applyTheme(next, true);
   });
   resetButton.addEventListener("click", resetRound);
+  document.getElementById("settings-open").addEventListener("click", () => {
+    settings.showModal();
+    // The offline panel only checks once at load, often before the first install finishes.
+    if (window.OfflinePanel) window.OfflinePanel.refresh();
+  });
+  document.getElementById("settings-close").addEventListener("click", () => settings.close());
+  settings.addEventListener("click", event => { if (event.target === settings) settings.close(); });
   soundToggle.addEventListener("click", () => {
     soundEnabled = !soundEnabled;
     soundToggle.setAttribute("aria-pressed", String(soundEnabled));
-    soundToggle.setAttribute("aria-label", soundEnabled ? "Turn sound off" : "Turn sound on");
-    soundIcon.textContent = soundEnabled ? "♫" : "♪̸";
     if (soundEnabled) { tone(660,.12,"sine",.025); }
   });
   vibrationToggle.addEventListener("click", () => {

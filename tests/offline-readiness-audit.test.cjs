@@ -17,7 +17,7 @@ function shellFiles() {
 
 test('every service-worker precache entry maps to a packaged file', () => {
   for (const entry of shellFiles()) {
-    const local = entry === './' ? 'index.html' : entry.replace(/^\.\//, '');
+    const local = entry === './' ? 'index.html' : entry.replace(/^\.\//, '').split('?')[0];
     assert.ok(fs.existsSync(path.join(root, local)), `missing precache file: ${entry}`);
   }
 });
@@ -48,12 +48,26 @@ test('service-worker registration is guarded for secure contexts and scoped to t
   assert.match(html, /updateViaCache:\s*"none"/);
 });
 
-test('cache version and docs consistently identify v7', () => {
-  assert.match(sw, /const CACHE_VERSION = 'v7'/);
-  assert.match(read('SERVICE-WORKER-NOTES.md'), /who-goes-first-shell-v7/);
-  assert.match(read('README.md'), /Release 3 — Pass 7/);
+test('cache version and docs consistently identify v9', () => {
+  assert.match(sw, /const CACHE_VERSION = 'v9'/);
+  assert.match(read('SERVICE-WORKER-NOTES.md'), /who-goes-first-shell-v9/);
+  assert.match(read('README.md'), /Release 4/);
 });
 
 test('service worker cleanup is restricted to app-owned cache prefix', () => {
   assert.match(sw, /name\.startsWith\(CACHE_PREFIX\)\s*&&\s*name\s*!==\s*CACHE_NAME/);
+});
+
+test('every file the Offline copy panel counts is precached, so it can reach "Saved"', () => {
+  const list = JSON.parse(read('offline-files.json'));
+  const shell = new Set(shellFiles());
+  for (const [file] of list.files) assert.ok(shell.has(file), `not precached: ${file}`);
+  assert.ok(sw.includes(`'${list.cache.replace(list.prefix, '')}'`));
+});
+
+test('page and service worker use the same versioned css and js', () => {
+  for (const name of ['style.css', 'app.js']) {
+    const url = html.match(new RegExp(`\\./${name.replace('.', '\\.')}\\?v=\\d+`))[0];
+    assert.ok(shellFiles().includes(url), `not precached: ${url}`);
+  }
 });

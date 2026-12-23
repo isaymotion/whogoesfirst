@@ -9,11 +9,11 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 
 test('service worker has a versioned cache and precaches the app shell', () => {
-  assert.match(sw, /const CACHE_PREFIX = 'who-goes-first-shell-'/);
+  assert.match(sw, /const PREFIX = 'who-goes-first-shell-'/);
   assert.match(sw, /const CACHE_VERSION = 'v\d+'/);
-  for (const asset of ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png']) {
+  for (const asset of ['./', './index.html', './style.css?v=9', './app.js?v=9', './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png']) {
     assert.ok(sw.includes(`'${asset}'`), `expected app shell asset ${asset}`);
-    const local = path.join(root, asset === './' ? 'index.html' : asset.slice(2));
+    const local = path.join(root, asset === './' ? 'index.html' : asset.slice(2).split('?')[0]);
     assert.ok(fs.existsSync(local), `missing precached asset ${local}`);
   }
 });
@@ -66,8 +66,8 @@ test('GitHub Pages assets and manifest use relative paths', () => {
 });
 
 test('service-worker cache namespace is app-specific and bumped for this release', () => {
-  assert.match(sw, /const CACHE_PREFIX = 'who-goes-first-shell-'/);
-  assert.match(sw, /const CACHE_VERSION = 'v7'/);
+  assert.match(sw, /const PREFIX = 'who-goes-first-shell-'/);
+  assert.match(sw, /const CACHE_VERSION = 'v9'/);
   assert.match(sw, /name\.startsWith\(CACHE_PREFIX\)/);
 });
 

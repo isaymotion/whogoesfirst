@@ -1,20 +1,28 @@
-/* Who Goes First? offline app shell. Keep CACHE_VERSION in sync with releases. */
+/* Who Goes First? offline app shell. Keep CACHE_VERSION in sync with releases.
+   index.html is network-first but css/js are cache-first, so the ?v= on style.css and app.js (here and in
+   index.html) must change with CACHE_VERSION. Otherwise a new page is first drawn with the old styles. */
 'use strict';
 
 const PREFIX = 'who-goes-first-shell-';
 const CACHE_PREFIX = PREFIX;
-const CACHE_VERSION = 'v8';
-const CACHE_NAME = PREFIX + 'v8';
-const APP_SHELL_FILES = ['js/offline.js', 'offline-files.json', 
+const CACHE_VERSION = 'v9';
+const CACHE_NAME = PREFIX + 'v9';
+const APP_SHELL_FILES = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
+  './style.css?v=9',
+  './app.js?v=9',
   './manifest.webmanifest',
   './favicon.svg',
   './apple-touch-icon.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  // Plain names too: the Offline copy panel counts these exact names.
+  './style.css',
+  './app.js',
+  './sw.js',
+  './js/offline.js',
+  './offline-files.json'
 ];
 
 self.addEventListener('install', event => {

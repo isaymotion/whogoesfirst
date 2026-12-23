@@ -61,7 +61,7 @@ test('source retains six-player cap and all touch lifecycle handlers', () => {
 test('round cancellation clears transient reveal and anticipation UI', () => {
   assert.match(source, /function cancelRound\(message\)[\s\S]*?countdown\.classList\.remove\("visible"\)/);
   assert.match(source, /function cancelRound\(message\)[\s\S]*?garden\.classList\.remove\("anticipation"\)/);
-  assert.match(source, /function cancelRound\(message\)[\s\S]*?banner\.classList\.remove\("visible"\)/);
+  assert.match(source, /function cancelRound\(message\)[\s\S]*?banner\.textContent = ""/);
 });
 
 test('reset invalidates callbacks from the previous round before clearing timers', () => {

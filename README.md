@@ -63,7 +63,7 @@ MIT — see [LICENSE](./LICENSE).
 
 ## Attribution
 
-App created by Isabella Navarro, MD. Latest version October 2026. Contact: isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version December 2026. Contact: isaymotion@gmail.com
 
 
 ## Multitouch reliability update (Release 1, Pass 2)
@@ -249,3 +249,13 @@ node --test tests/*.test.cjs
 - Added package-level checks that all service-worker precache entries exist, manifest references resolve to packaged assets, and internal URLs are relative so GitHub Pages repository subpaths remain supported.
 - Added checks for secure-context registration and cache-version/documentation consistency.
 - Automated checks are not a substitute for testing the deployed HTTPS URL in Safari, installing to the Home Screen, and reloading in Airplane Mode.
+
+
+## Release 4: full-screen garden (December 2026, cache `v9`)
+
+- The whole screen is now the play area. Title, status and player dots float over it and ignore touches; controls fade away while fingers are down.
+- Night garden (default) and day garden replace the old dark and light card layouts. This app intentionally does not use the shared look of the other apps.
+- Theme, sound, vibration, how to play, the offline copy panel and the credit moved into a Settings sheet. The offline panel had attached itself to the game's `<footer>` and squeezed the garden; it now has its own `#offline-slot`.
+- Anything tappable drawn over the garden must carry `data-ui`, so its touches are not counted as players.
+- When you publish: change `CACHE_VERSION` and `CACHE_NAME` in `sw.js`, and the matching `?v=` numbers in `sw.js` and `index.html`, then refresh `offline-files.json`.
+- Timings, the six-player limit and secure random selection are unchanged. Physical iPhone/iPad testing is still required.
