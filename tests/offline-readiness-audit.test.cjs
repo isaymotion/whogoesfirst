@@ -35,7 +35,7 @@ test('HTML internal script, stylesheet, manifest, and icons use relative paths',
     for (const match of html.matchAll(pattern)) {
       const value = match[1];
       if (value.startsWith('http:') || value.startsWith('https:') || value.startsWith('mailto:') || value.startsWith('#')) continue;
-      assert.ok(value.startsWith('./') || value.startsWith('../'), `expected relative URL, got ${value}`);
+      assert.ok(value.startsWith('./') || value.startsWith('../') || /^(data\/|js\/|#\/)/.test(value), `expected relative URL, got ${value}`);
     }
   }
 });
@@ -48,9 +48,9 @@ test('service-worker registration is guarded for secure contexts and scoped to t
   assert.match(html, /updateViaCache:\s*"none"/);
 });
 
-test('cache version and docs consistently identify v9', () => {
-  assert.match(sw, /const CACHE_VERSION = 'v9'/);
-  assert.match(read('SERVICE-WORKER-NOTES.md'), /who-goes-first-shell-v9/);
+test('cache version and docs consistently identify v10', () => {
+  assert.match(sw, /const CACHE_VERSION = 'v10'/);
+  assert.match(read('SERVICE-WORKER-NOTES.md'), /who-goes-first-shell-v10/);
   assert.match(read('README.md'), /Release 4/);
 });
 

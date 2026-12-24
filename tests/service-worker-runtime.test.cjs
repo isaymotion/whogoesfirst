@@ -63,7 +63,7 @@ test('runtime install precaches shell and asks to activate promptly', async () =
   const h = createHarness();
   await h.lifecycle('install');
   assert.equal(h.skipWaitingCalled, true);
-  assert.equal(h.store.get('who-goes-first-shell-v9').size, 14);
+  assert.equal(h.store.get('who-goes-first-shell-v10').size, 17);
 });
 
 test('runtime activation deletes only older caches owned by this app', async () => {
@@ -87,7 +87,7 @@ test('offline navigation returns cached app HTML after network failure', async (
 test('cached static assets work offline', async () => {
   const h = createHarness({ offline: true });
   await h.lifecycle('install');
-  const response = await h.fetchRequest('https://example.test/game/style.css?v=9');
+  const response = await h.fetchRequest('https://example.test/game/style.css?v=10');
   assert.equal(response.status, 200);
   assert.match(await response.text(), /cached:\/game\/style.css/);
 });
@@ -102,9 +102,9 @@ test('cross-origin and out-of-scope requests are not intercepted', async () => {
 test('runtime precache resolves assets beneath a GitHub Pages project path', async () => {
   const h = createHarness({ scope: 'https://example.test/who-goes-first/' });
   await h.lifecycle('install');
-  const entries = h.store.get('who-goes-first-shell-v9');
+  const entries = h.store.get('who-goes-first-shell-v10');
   assert.ok(entries.has('https://example.test/who-goes-first/index.html'));
-  assert.ok(entries.has('https://example.test/who-goes-first/app.js?v=9'));
+  assert.ok(entries.has('https://example.test/who-goes-first/app.js?v=10'));
   assert.ok(!entries.has('https://example.test/app.js'));
 });
 
@@ -123,7 +123,7 @@ test('navigation refreshes the cached app shell after a successful network respo
   const response = await h.fetchRequest('https://example.test/game/', { mode: 'navigate' });
   assert.equal(response.status, 200);
   assert.match(await response.text(), /network:https:\/\/example.test\/game\//);
-  const cache = h.store.get('who-goes-first-shell-v9');
+  const cache = h.store.get('who-goes-first-shell-v10');
   assert.ok(cache.has('https://example.test/game/index.html'));
   assert.match(await cache.get('https://example.test/game/index.html').text(), /network:/);
 });

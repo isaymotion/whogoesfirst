@@ -488,8 +488,9 @@
   }
   function isTouchInGarden(touch) {
     // The garden fills the screen, so buttons and the settings sheet sit on top of it.
-    // A touch on one of those is a tap on a control, never a player.
-    if (settings.open || (touch.target && touch.target.closest && touch.target.closest("[data-ui]"))) return false;
+    // A touch on one of those is a tap on a control, never a player. The same goes for the How to Use
+    // card, guide and tour (js/tour.js, js/howto-sheet.js), which cannot carry data-ui themselves.
+    if (settings.open || (touch.target && touch.target.closest && touch.target.closest("[data-ui], .hw-offer, .hw-layer, .hws"))) return false;
     const rect = garden.getBoundingClientRect();
     return touch.clientX >= rect.left && touch.clientX <= rect.right &&
       touch.clientY >= rect.top && touch.clientY <= rect.bottom;
@@ -624,6 +625,8 @@
     // The offline panel only checks once at load, often before the first install finishes.
     if (window.OfflinePanel) window.OfflinePanel.refresh();
   });
+  // The open settings sheet covers everything, so close it before the guide appears.
+  document.getElementById("howto-link").addEventListener("click", () => settings.close());
   document.getElementById("settings-close").addEventListener("click", () => settings.close());
   settings.addEventListener("click", event => { if (event.target === settings) settings.close(); });
   soundToggle.addEventListener("click", () => {

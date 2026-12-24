@@ -11,7 +11,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("who-goes-first-theme")==="light"?"light":"dark"}catch(_){}</script>
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body data-phase="idle">
   <main>
@@ -66,13 +66,17 @@
       <button id="vibration-toggle" class="switch" type="button" aria-pressed="true"><span>Vibration</span><i aria-hidden="true"></i></button>
       <h3>How to play</h3>
       <p>Everyone holds one finger on the garden. When no new finger joins for two seconds, the plants grow, and one blooms into a sunflower. That player goes first.</p>
+      <p><a id="howto-link" class="howto-link" href="#/how-to-use">How to Use</a></p>
       <!-- js/offline.js puts its panel here. Without this slot it attaches itself to the first <footer>. -->
       <div id="offline-slot"></div>
       <p class="attribution">App created by Isabella Navarro, MD. Latest version December 2026. <a href="mailto:isaymotion@gmail.com">isaymotion@gmail.com</a></p>
     </div>
   </dialog>
 
-  <script src="./app.js?v=9" defer></script>
+  <script src="data/howto.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/howto-sheet.js"></script>
+  <script src="./app.js?v=10" defer></script>
   <script>
     window.OFFLINE_STRINGS = { text: "Save the game on this device so it plays with no signal." };
     // Service workers require HTTPS (GitHub Pages qualifies) or localhost.

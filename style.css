@@ -166,3 +166,9 @@ body:not([data-phase="idle"]) h1 { display:none; }
   .sparks i { opacity:.7; } .garden-hint i:first-child { opacity:.6; }
 }
 @media (forced-colors:active) { .switch[aria-pressed="true"] i { background:Highlight; } }
+
+/* How to Use (js/tour.js, js/howto-sheet.js): the garden's colours under the names the shared tour expects */
+.howto-link { display:inline-block; padding:12px 0; color:var(--text); font-weight:800; }
+.hw-layer, .hw-offer, .hws { --paper:var(--sheet); --surface:var(--sheet); --ink:var(--text); --ink-2:var(--soft); --ink-3:var(--soft); --rule:var(--sheet-line); --tint:rgba(128,128,180,.18); --accent:var(--sun); --accent-ink:var(--on-sun); --focus:var(--sun); }
+.hws { touch-action:pan-y; }
+body:not([data-phase="idle"]) .hw-offer { display:none; }   /* never in the way once fingers are down */

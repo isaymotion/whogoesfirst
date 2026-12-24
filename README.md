@@ -259,3 +259,9 @@ node --test tests/*.test.cjs
 - Anything tappable drawn over the garden must carry `data-ui`, so its touches are not counted as players.
 - When you publish: change `CACHE_VERSION` and `CACHE_NAME` in `sw.js`, and the matching `?v=` numbers in `sw.js` and `index.html`, then refresh `offline-files.json`.
 - Timings, the six-player limit and secure random selection are unchanged. Physical iPhone/iPad testing is still required.
+
+
+## Release 5: How to Use (December 2026, cache `v10`)
+
+- **How to Use** (in the Settings sheet, `#/how-to-use`): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app. `js/howto-sheet.js` shows it over the garden.
+- Touches on the first-visit card, the guide and the tour are not counted as players, and the card hides as soon as a round starts.

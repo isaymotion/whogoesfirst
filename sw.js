@@ -5,13 +5,13 @@
 
 const PREFIX = 'who-goes-first-shell-';
 const CACHE_PREFIX = PREFIX;
-const CACHE_VERSION = 'v9';
-const CACHE_NAME = PREFIX + 'v9';
+const CACHE_VERSION = 'v10';
+const CACHE_NAME = PREFIX + 'v10';
 const APP_SHELL_FILES = [
   './',
   './index.html',
-  './style.css?v=9',
-  './app.js?v=9',
+  './style.css?v=10',
+  './app.js?v=10',
   './manifest.webmanifest',
   './favicon.svg',
   './apple-touch-icon.png',
@@ -22,6 +22,9 @@ const APP_SHELL_FILES = [
   './app.js',
   './sw.js',
   './js/offline.js',
+  './data/howto.js',
+  './js/tour.js',
+  './js/howto-sheet.js',
   './offline-files.json'
 ];
 

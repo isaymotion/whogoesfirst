@@ -8,7 +8,7 @@ Publish the **contents** of this folder, including `sw.js`, to the GitHub Pages 
 
 ## Cache updates
 
-`CACHE_VERSION` in `sw.js` is the cache version (currently `v9`). Bump it when a release changes the app shell. Activation deletes older caches owned by this app. A normal deployment should keep the filenames stable and update the cache version when shipping changed files.
+`CACHE_VERSION` in `sw.js` is the cache version (currently `v10`). Bump it when a release changes the app shell. Activation deletes older caches owned by this app. A normal deployment should keep the filenames stable and update the cache version when shipping changed files.
 
 ## Known limits
 
@@ -26,19 +26,19 @@ Run `node --check sw.js` and `node --test tests/*.test.cjs`. The service-worker 
 
 ## Update resilience (Pass 4)
 
-Registration sets `updateViaCache: "none"` to reduce HTTP-cache delays when checking for a new worker script. The app-shell cache version is now `v9`. Deploy all files together, open the HTTPS app online, and reload to allow update checks to run. A mocked project-subpath test confirms precache URLs are built beneath the service-worker scope; the actual published GitHub Pages path still needs browser verification.
+Registration sets `updateViaCache: "none"` to reduce HTTP-cache delays when checking for a new worker script. The app-shell cache version is now `v10`. Deploy all files together, open the HTTPS app online, and reload to allow update checks to run. A mocked project-subpath test confirms precache URLs are built beneath the service-worker scope; the actual published GitHub Pages path still needs browser verification.
 
 
 ## Pass 5 notes
 
-The app shell cache is now `who-goes-first-shell-v9`. `cache.addAll()` intentionally makes installation fail if any required shell asset cannot be fetched; this is safer than activating a new worker with a partial cache. Activation cleanup is limited to caches whose names start with `who-goes-first-shell-`, preserving unrelated site caches. Automated tests do not substitute for a deployed browser/device offline test.
+The app shell cache is now `who-goes-first-shell-v10`. `cache.addAll()` intentionally makes installation fail if any required shell asset cannot be fetched; this is safer than activating a new worker with a partial cache. Activation cleanup is limited to caches whose names start with `who-goes-first-shell-`, preserving unrelated site caches. Automated tests do not substitute for a deployed browser/device offline test.
 
 
 ## Pass 6 — navigation recovery
 
-The app-shell cache is now `who-goes-first-shell-v9`. Navigation requests use the cached app shell when the network request fails or returns a non-success status, helping preserve access during transient hosting/deployment errors. A successful network navigation refreshes the cached `index.html`. This is still a network-first navigation strategy; initial use requires connectivity, and deployed-device testing remains mandatory.
+The app-shell cache is now `who-goes-first-shell-v10`. Navigation requests use the cached app shell when the network request fails or returns a non-success status, helping preserve access during transient hosting/deployment errors. A successful network navigation refreshes the cached `index.html`. This is still a network-first navigation strategy; initial use requires connectivity, and deployed-device testing remains mandatory.
 
 
 ## Pass 7 — final offline-readiness source audit
 
-The shell cache namespace is `who-goes-first-shell-v9`. The new source-audit tests check that every precached file exists in the package, all manifest icon/start URLs resolve to packaged files, local references remain relative for GitHub Pages project paths, and registration is limited to HTTPS or localhost. These are package-level checks only; they do not verify the live deployment, browser storage quota, iOS service-worker scheduling, or actual Airplane Mode behavior.
+The shell cache namespace is `who-goes-first-shell-v10`. The new source-audit tests check that every precached file exists in the package, all manifest icon/start URLs resolve to packaged files, local references remain relative for GitHub Pages project paths, and registration is limited to HTTPS or localhost. These are package-level checks only; they do not verify the live deployment, browser storage quota, iOS service-worker scheduling, or actual Airplane Mode behavior.
